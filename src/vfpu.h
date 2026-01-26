@@ -116,7 +116,7 @@ class Vfpu {
   struct RmGuard {
     RoundingMode old_rm;
     Vfpu* vfpu;
-    RmGuard(Vfpu* vfpu, RoundingMode rm);
-    ~RmGuard();
+    constexpr RmGuard(Vfpu* vfpu, RoundingMode rm);
+    constexpr ~RmGuard();
   };
 };
