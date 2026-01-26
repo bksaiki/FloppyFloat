@@ -185,12 +185,3 @@ void Vfpu::SetupToX86() {
   max_limit_u64_ = std::numeric_limits<u64>::max();
   min_limit_u64_ = std::numeric_limits<u64>::max();
 }
-
-constexpr Vfpu::RmGuard::RmGuard(Vfpu* vfpu, RoundingMode rm) : vfpu(vfpu) {
-  old_rm = vfpu->rounding_mode;
-  vfpu->rounding_mode = rm;
-}
-
-constexpr Vfpu::RmGuard::~RmGuard() {
-  vfpu->rounding_mode = old_rm;
-}
