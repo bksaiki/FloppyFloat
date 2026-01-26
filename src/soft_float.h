@@ -27,37 +27,26 @@ class SoftFloat : public Vfpu {
   template <typename FT>
   FT Fma(FT a, FT b, FT c);
 
-  FfUtils::i32 F16ToI32(FfUtils::f16 a);
-  FfUtils::i64 F16ToI64(FfUtils::f16 a);
-  FfUtils::u32 F16ToU32(FfUtils::f16 a);
-  FfUtils::u64 F16ToU64(FfUtils::f16 a);
-
-  FfUtils::f16 F32ToF16(FfUtils::f32 a);
   FfUtils::i32 F32ToI32(FfUtils::f32 a);
   FfUtils::i64 F32ToI64(FfUtils::f32 a);
   FfUtils::u32 F32ToU32(FfUtils::f32 a);
   FfUtils::u64 F32ToU64(FfUtils::f32 a);
 
-  FfUtils::f16 F64ToF16(FfUtils::f64 a);
   FfUtils::f32 F64ToF32(FfUtils::f64 a);
   FfUtils::i32 F64ToI32(FfUtils::f64 a);
   FfUtils::i64 F64ToI64(FfUtils::f64 a);
   FfUtils::u32 F64ToU32(FfUtils::f64 a);
   FfUtils::u64 F64ToU64(FfUtils::f64 a);
 
-  FfUtils::f16 I32ToF16(FfUtils::i32 a);
   FfUtils::f32 I32ToF32(FfUtils::i32 a);
   FfUtils::f64 I32ToF64(FfUtils::i32 a);
 
-  FfUtils::f16 U32ToF16(FfUtils::u32 a);
   FfUtils::f32 U32ToF32(FfUtils::u32 a);
   FfUtils::f64 U32ToF64(FfUtils::u32 a);
 
-  FfUtils::f16 I64ToF16(FfUtils::i64 a);
   FfUtils::f32 I64ToF32(FfUtils::i64 a);
   FfUtils::f64 I64ToF64(FfUtils::i64 a);
 
-  FfUtils::f16 U64ToF16(FfUtils::u64 a);
   FfUtils::f32 U64ToF32(FfUtils::u64 a);
   FfUtils::f64 U64ToF64(FfUtils::u64 a);
 

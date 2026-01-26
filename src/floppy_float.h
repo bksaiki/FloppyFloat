@@ -73,9 +73,6 @@ class FloppyFloat : public SoftFloat {
   template <typename FT>
   FfUtils::u32 Class(FT a);
 
-  FfUtils::f32 F16ToF32(FfUtils::f16 a);
-  FfUtils::f64 F16ToF64(FfUtils::f16 a);
-
   template <RoundingMode rm>
   FfUtils::i32 F32ToI32(FfUtils::f32 a);
   FfUtils::i32 F32ToI32(FfUtils::f32 a);
@@ -91,18 +88,10 @@ class FloppyFloat : public SoftFloat {
   template <RoundingMode rm>
   FfUtils::u64 F32ToU64(FfUtils::f32 a);
   FfUtils::u64 F32ToU64(FfUtils::f32 a);
-
-  template <RoundingMode rm>
-  FfUtils::f16 F32ToF16(FfUtils::f32 a);
-  FfUtils::f16 F32ToF16(FfUtils::f32 a);
 
   FfUtils::f64 F32ToF64(FfUtils::f32 a);
 
   template <RoundingMode rm>
-  FfUtils::f16 F64ToF16(FfUtils::f64 a);
-  FfUtils::f16 F64ToF16(FfUtils::f64 a);
-
-  template <RoundingMode rm>
   FfUtils::f32 F64ToF32(FfUtils::f64 a);
   FfUtils::f32 F64ToF32(FfUtils::f64 a);
 
@@ -122,9 +111,6 @@ class FloppyFloat : public SoftFloat {
   FfUtils::u64 F64ToU64(FfUtils::f64 a);
   FfUtils::u64 F64ToU64(FfUtils::f64 a);
 
-  template <RoundingMode rm>
-  FfUtils::f16 I32ToF16(FfUtils::i32 a);
-  FfUtils::f16 I32ToF16(FfUtils::i32 a);
   template <RoundingMode rm>
   FfUtils::f32 I32ToF32(FfUtils::i32 a);
   FfUtils::f32 I32ToF32(FfUtils::i32 a);

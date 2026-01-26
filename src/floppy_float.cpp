@@ -49,7 +49,7 @@ constexpr auto FloppyFloat::UpMul(FT a, FT b, FT& c) {
     if (std::abs(c) > 4.008336720017946e-292) [[likely]] {
       r = UpMulFma<FT>(a, b, c);
     } else {
-      r = 0.f64;
+      r = 0.;
       RmGuard rg(this, rm);
       c = SoftFloat::Mul(a, b);
     }
@@ -76,7 +76,7 @@ constexpr auto FloppyFloat::UpDiv(FT a, FT b, FT& c) {
     if (std::abs(a) > 4.008336720017946e-292) [[likely]] {
       r = UpDivFma<FT>(a, b, c);
     } else {
-      r = 0.f64;
+      r = 0.;
       RmGuard rg(this, rm);
       c = SoftFloat::Div(a, b);
     }
@@ -103,7 +103,7 @@ constexpr auto FloppyFloat::UpSqrt(FT a, FT& b) {
     if (std::abs(a) > 4.008336720017946e-292) [[likely]] {
       r = UpSqrtFma<FT>(a, b);
     } else {
-      r = 0.f64;
+      r = 0.;
       RmGuard rg(this, rm);
       b = SoftFloat::Sqrt(a);
     }
@@ -121,7 +121,7 @@ constexpr auto FloppyFloat::UpFma(FT a, FT b, FT c, FT& d) {
   if constexpr (std::is_same_v<FT, f64>) {
     RmGuard rg(this, rm);
     d = SoftFloat::Fma(a, b, c);
-    return 0.f64;
+    return 0.;
   } else {
     auto da = static_cast<TwiceWidthType<FT>::type>(a);
     auto db = static_cast<TwiceWidthType<FT>::type>(b);
@@ -136,11 +136,6 @@ constexpr auto FloppyFloat::UpFma(FT a, FT b, FT c, FT& d) {
 }
 
 template <>
-void FloppyFloat::SetQnan<f16>(u16 val) {
-  qnan16_ = std::bit_cast<f16>(val);
-}
-
-template <>
 void FloppyFloat::SetQnan<f32>(u32 val) {
   qnan32_ = std::bit_cast<f32>(val);
 }
@@ -148,11 +143,6 @@ void FloppyFloat::SetQnan<f32>(u32 val) {
 template <>
 void FloppyFloat::SetQnan<f64>(u64 val) {
   qnan64_ = std::bit_cast<f64>(val);
-}
-
-template <>
-constexpr f16 FloppyFloat::GetQnan<f16>() {
-  return qnan16_;
 }
 
 template <>
@@ -166,7 +156,6 @@ constexpr f64 FloppyFloat::GetQnan<f64>() {
 }
 
 FloppyFloat::FloppyFloat() : SoftFloat() {
-  SetQnan<f16>(0x7e00u);
   SetQnan<f32>(0x7fc00000u);
   SetQnan<f64>(0x7ff8000000000000ull);
   ClearFlags();
@@ -288,12 +277,10 @@ constexpr FT FloppyFloat::PropagateNan(FT a, FT b, FT c) {
 template <typename FT>
 FT GetRScaled(FT r) {
   FT r_scaled;
-  if constexpr (std::is_same_v<FT, f16>) {
-    r_scaled = r * 2048.0f16;  // = 2**11
-  } else if constexpr (std::is_same_v<FT, f32>) {
-    r_scaled = r * 16777216.0f32;  // 2**24
+  if constexpr (std::is_same_v<FT, f32>) {
+    r_scaled = r * 16777216.0f;  // 2**24
   } else if constexpr (std::is_same_v<FT, f64>) {
-    r_scaled = r * 9007199254740992.0f64;  // 2**53
+    r_scaled = r * 9007199254740992.0;  // 2**53
   } else {
     static_assert(false, "Unsupported data type");
   }
@@ -302,10 +289,8 @@ FT GetRScaled(FT r) {
 
 template <typename FT>
 constexpr FT ResidualLimit() {
-  if constexpr (std::is_same_v<FT, f16>) {
-    return 32.f16;  // 2**5
-  } else if constexpr (std::is_same_v<FT, f32>) {
-    return 20282409603651670423947251286016.f32;  // 2**104
+  if constexpr (std::is_same_v<FT, f32>) {
+    return 20282409603651670423947251286016.f;  // 2**104
   } else if constexpr (std::is_same_v<FT, f64>) {
     return std::bit_cast<f64>(0x7de0000100000000ull);  // 2**991
   }
@@ -356,7 +341,6 @@ FT FloppyFloat::Add(FT a, FT b) {
   }
 }
 
-template f16 FloppyFloat::Add<f16>(f16 a, f16 b);
 template f32 FloppyFloat::Add<f32>(f32 a, f32 b);
 template f64 FloppyFloat::Add<f64>(f64 a, f64 b);
 
@@ -426,12 +410,6 @@ FT FloppyFloat::Add(FT a, FT b) {
   return c;
 }
 
-template f16 FloppyFloat::Add<f16, FloppyFloat::kRoundTiesToEven>(f16 a, f16 b);
-template f16 FloppyFloat::Add<f16, FloppyFloat::kRoundTowardPositive>(f16 a, f16 b);
-template f16 FloppyFloat::Add<f16, FloppyFloat::kRoundTowardNegative>(f16 a, f16 b);
-template f16 FloppyFloat::Add<f16, FloppyFloat::kRoundTowardZero>(f16 a, f16 b);
-template f16 FloppyFloat::Add<f16, FloppyFloat::kRoundTiesToAway>(f16 a, f16 b);
-
 template f32 FloppyFloat::Add<f32, FloppyFloat::kRoundTiesToEven>(f32 a, f32 b);
 template f32 FloppyFloat::Add<f32, FloppyFloat::kRoundTowardPositive>(f32 a, f32 b);
 template f32 FloppyFloat::Add<f32, FloppyFloat::kRoundTowardNegative>(f32 a, f32 b);
@@ -462,7 +440,6 @@ FT FloppyFloat::Sub(FT a, FT b) {
   }
 }
 
-template f16 FloppyFloat::Sub<f16>(f16 a, f16 b);
 template f32 FloppyFloat::Sub<f32>(f32 a, f32 b);
 template f64 FloppyFloat::Sub<f64>(f64 a, f64 b);
 
@@ -532,12 +509,6 @@ FT FloppyFloat::Sub(FT a, FT b) {
   return c;
 }
 
-template f16 FloppyFloat::Sub<f16, FloppyFloat::kRoundTiesToEven>(f16 a, f16 b);
-template f16 FloppyFloat::Sub<f16, FloppyFloat::kRoundTowardPositive>(f16 a, f16 b);
-template f16 FloppyFloat::Sub<f16, FloppyFloat::kRoundTowardNegative>(f16 a, f16 b);
-template f16 FloppyFloat::Sub<f16, FloppyFloat::kRoundTowardZero>(f16 a, f16 b);
-template f16 FloppyFloat::Sub<f16, FloppyFloat::kRoundTiesToAway>(f16 a, f16 b);
-
 template f32 FloppyFloat::Sub<f32, FloppyFloat::kRoundTiesToEven>(f32 a, f32 b);
 template f32 FloppyFloat::Sub<f32, FloppyFloat::kRoundTowardPositive>(f32 a, f32 b);
 template f32 FloppyFloat::Sub<f32, FloppyFloat::kRoundTowardNegative>(f32 a, f32 b);
@@ -568,7 +539,6 @@ FT FloppyFloat::Mul(FT a, FT b) {
   }
 }
 
-template f16 FloppyFloat::Mul<f16>(f16 a, f16 b);
 template f32 FloppyFloat::Mul<f32>(f32 a, f32 b);
 template f64 FloppyFloat::Mul<f64>(f64 a, f64 b);
 
@@ -618,7 +588,7 @@ FT FloppyFloat::Mul(FT a, FT b) {
     auto r = UpMul<FT, rm>(a, b, c);
     if (!IsZero(r)) {
       SetInexact();
-      c = RoundResult<FT, typename TwiceWidthType<FT>::type, rm>(r, c);
+      c = RoundResult<FT, decltype(r), rm>(r, c);
       if (!underflow && MayResultFromUnderflow(c)) [[unlikely]] {
         if (IsTiny(c)) [[likely]] {
           if (!IsZero(r))
@@ -632,12 +602,6 @@ FT FloppyFloat::Mul(FT a, FT b) {
   }
   return c;
 }
-
-template f16 FloppyFloat::Mul<f16, FloppyFloat::kRoundTiesToEven>(f16 a, f16 b);
-template f16 FloppyFloat::Mul<f16, FloppyFloat::kRoundTowardPositive>(f16 a, f16 b);
-template f16 FloppyFloat::Mul<f16, FloppyFloat::kRoundTowardNegative>(f16 a, f16 b);
-template f16 FloppyFloat::Mul<f16, FloppyFloat::kRoundTowardZero>(f16 a, f16 b);
-template f16 FloppyFloat::Mul<f16, FloppyFloat::kRoundTiesToAway>(f16 a, f16 b);
 
 template f32 FloppyFloat::Mul<f32, FloppyFloat::kRoundTiesToEven>(f32 a, f32 b);
 template f32 FloppyFloat::Mul<f32, FloppyFloat::kRoundTowardPositive>(f32 a, f32 b);
@@ -669,7 +633,6 @@ FT FloppyFloat::Div(FT a, FT b) {
   }
 }
 
-template f16 FloppyFloat::Div<f16>(f16 a, f16 b);
 template f32 FloppyFloat::Div<f32>(f32 a, f32 b);
 template f64 FloppyFloat::Div<f64>(f64 a, f64 b);
 
@@ -726,7 +689,7 @@ FT FloppyFloat::Div(FT a, FT b) {
     auto r = UpDiv<FT, rm>(a, b, c);
     if (!IsZero(r)) {
       SetInexact();
-      c = RoundResult<FT, typename TwiceWidthType<FT>::type, rm>(r, c);
+      c = RoundResult<FT, decltype(r), rm>(r, c);
       if (!underflow && MayResultFromUnderflow(c)) [[unlikely]] {
         if (IsTiny(c)) [[likely]] {
           if (!IsZero(r))
@@ -741,12 +704,6 @@ FT FloppyFloat::Div(FT a, FT b) {
 
   return c;
 }
-
-template f16 FloppyFloat::Div<f16, FloppyFloat::kRoundTiesToEven>(f16 a, f16 b);
-template f16 FloppyFloat::Div<f16, FloppyFloat::kRoundTowardPositive>(f16 a, f16 b);
-template f16 FloppyFloat::Div<f16, FloppyFloat::kRoundTowardNegative>(f16 a, f16 b);
-template f16 FloppyFloat::Div<f16, FloppyFloat::kRoundTowardZero>(f16 a, f16 b);
-template f16 FloppyFloat::Div<f16, FloppyFloat::kRoundTiesToAway>(f16 a, f16 b);
 
 template f32 FloppyFloat::Div<f32, FloppyFloat::kRoundTiesToEven>(f32 a, f32 b);
 template f32 FloppyFloat::Div<f32, FloppyFloat::kRoundTowardPositive>(f32 a, f32 b);
@@ -778,7 +735,6 @@ FT FloppyFloat::Sqrt(FT a) {
   }
 }
 
-template f16 FloppyFloat::Sqrt<f16>(f16 a);
 template f32 FloppyFloat::Sqrt<f32>(f32 a);
 template f64 FloppyFloat::Sqrt<f64>(f64 a);
 
@@ -814,18 +770,12 @@ FT FloppyFloat::Sqrt(FT a) {
     auto r = UpSqrt<FT, rm>(a, b);
     if (!IsZero(r)) {
       SetInexact();
-      b = RoundResult<FT, typename TwiceWidthType<FT>::type, rm>(r, b);
+      b = RoundResult<FT, decltype(r), rm>(r, b);
     }
   }
 
   return b;
 }
-
-template f16 FloppyFloat::Sqrt<f16, FloppyFloat::kRoundTiesToEven>(f16 a);
-template f16 FloppyFloat::Sqrt<f16, FloppyFloat::kRoundTowardPositive>(f16 a);
-template f16 FloppyFloat::Sqrt<f16, FloppyFloat::kRoundTowardNegative>(f16 a);
-template f16 FloppyFloat::Sqrt<f16, FloppyFloat::kRoundTowardZero>(f16 a);
-template f16 FloppyFloat::Sqrt<f16, FloppyFloat::kRoundTiesToAway>(f16 a);
 
 template f32 FloppyFloat::Sqrt<f32, FloppyFloat::kRoundTiesToEven>(f32 a);
 template f32 FloppyFloat::Sqrt<f32, FloppyFloat::kRoundTowardPositive>(f32 a);
@@ -857,18 +807,11 @@ FT FloppyFloat::Fma(FT a, FT b, FT c) {
   }
 }
 
-template f16 FloppyFloat::Fma<f16>(f16 a, f16 b, f16 c);
 template f32 FloppyFloat::Fma<f32>(f32 a, f32 b, f32 c);
 template f64 FloppyFloat::Fma<f64>(f64 a, f64 b, f64 c);
 
 template <typename FT, FloppyFloat::RoundingMode rm>
 FT FloppyFloat::Fma(FT a, FT b, FT c) {
-  if constexpr (std::is_same_v<FT, f16> || (rm == kRoundTiesToAway)) {
-    // TODO: Remove once the f16 FMA issue of the standard library is solved.
-    RmGuard rg(this, rm);
-    return SoftFloat::Fma<FT>(a, b, c);
-  }
-
   FT d = std::fma(a, b, c);
 
   if (IsInfOrNan(d)) [[unlikely]] {
@@ -918,7 +861,7 @@ FT FloppyFloat::Fma(FT a, FT b, FT c) {
     auto r = UpFma<FT, rm>(a, b, c, d);
     if (!IsZero(r)) {
       SetInexact();
-      d = RoundResult<FT, typename TwiceWidthType<FT>::type, rm>(r, d);
+      d = RoundResult<FT, decltype(r), rm>(r, d);
       if (!underflow && MayResultFromUnderflow(d)) [[unlikely]] {
         if (IsTiny(d)) [[likely]] {
           if (!IsZero(r))
@@ -933,12 +876,6 @@ FT FloppyFloat::Fma(FT a, FT b, FT c) {
 
   return d;
 }
-
-template f16 FloppyFloat::Fma<f16, FloppyFloat::kRoundTiesToEven>(f16 a, f16 b, f16 c);
-template f16 FloppyFloat::Fma<f16, FloppyFloat::kRoundTowardPositive>(f16 a, f16 b, f16 c);
-template f16 FloppyFloat::Fma<f16, FloppyFloat::kRoundTowardNegative>(f16 a, f16 b, f16 c);
-template f16 FloppyFloat::Fma<f16, FloppyFloat::kRoundTowardZero>(f16 a, f16 b, f16 c);
-template f16 FloppyFloat::Fma<f16, FloppyFloat::kRoundTiesToAway>(f16 a, f16 b, f16 c);
 
 template f32 FloppyFloat::Fma<f32, FloppyFloat::kRoundTiesToEven>(f32 a, f32 b, f32 c);
 template f32 FloppyFloat::Fma<f32, FloppyFloat::kRoundTowardPositive>(f32 a, f32 b, f32 c);
@@ -963,7 +900,6 @@ bool FloppyFloat::EqQuiet(FT a, FT b) {
   return a == b;
 }
 
-template bool FloppyFloat::EqQuiet<f16>(f16 a, f16 b);
 template bool FloppyFloat::EqQuiet<f32>(f32 a, f32 b);
 template bool FloppyFloat::EqQuiet<f64>(f64 a, f64 b);
 
@@ -977,7 +913,6 @@ bool FloppyFloat::EqSignaling(FT a, FT b) {
   return a == b;
 }
 
-template bool FloppyFloat::EqSignaling<f16>(f16 a, f16 b);
 template bool FloppyFloat::EqSignaling<f32>(f32 a, f32 b);
 template bool FloppyFloat::EqSignaling<f64>(f64 a, f64 b);
 
@@ -992,7 +927,6 @@ bool FloppyFloat::LeQuiet(FT a, FT b) {
   return a <= b;
 }
 
-template bool FloppyFloat::LeQuiet<f16>(f16 a, f16 b);
 template bool FloppyFloat::LeQuiet<f32>(f32 a, f32 b);
 template bool FloppyFloat::LeQuiet<f64>(f64 a, f64 b);
 
@@ -1006,7 +940,6 @@ bool FloppyFloat::LeSignaling(FT a, FT b) {
   return a <= b;
 }
 
-template bool FloppyFloat::LeSignaling<f16>(f16 a, f16 b);
 template bool FloppyFloat::LeSignaling<f32>(f32 a, f32 b);
 template bool FloppyFloat::LeSignaling<f64>(f64 a, f64 b);
 
@@ -1021,7 +954,6 @@ bool FloppyFloat::LtQuiet(FT a, FT b) {
   return a < b;
 }
 
-template bool FloppyFloat::LtQuiet<f16>(f16 a, f16 b);
 template bool FloppyFloat::LtQuiet<f32>(f32 a, f32 b);
 template bool FloppyFloat::LtQuiet<f64>(f64 a, f64 b);
 
@@ -1035,7 +967,6 @@ bool FloppyFloat::LtSignaling(FT a, FT b) {
   return a < b;
 }
 
-template bool FloppyFloat::LtSignaling<f16>(f16 a, f16 b);
 template bool FloppyFloat::LtSignaling<f32>(f32 a, f32 b);
 template bool FloppyFloat::LtSignaling<f64>(f64 a, f64 b);
 
@@ -1052,7 +983,6 @@ FT FloppyFloat::Maxx86(FT a, FT b) {
   return (a > b) ? a : b;
 }
 
-template f16 FloppyFloat::Maxx86<f16>(f16 a, f16 b);
 template f32 FloppyFloat::Maxx86<f32>(f32 a, f32 b);
 template f64 FloppyFloat::Maxx86<f64>(f64 a, f64 b);
 
@@ -1069,7 +999,6 @@ FT FloppyFloat::Minx86(FT a, FT b) {
   return (a < b) ? a : b;
 }
 
-template f16 FloppyFloat::Minx86<f16>(f16 a, f16 b);
 template f32 FloppyFloat::Minx86<f32>(f32 a, f32 b);
 template f64 FloppyFloat::Minx86<f64>(f64 a, f64 b);
 
@@ -1089,7 +1018,6 @@ FT FloppyFloat::MaximumNumber(FT a, FT b) {
   return (a > b) ? a : b;
 }
 
-template f16 FloppyFloat::MaximumNumber<f16>(f16 a, f16 b);
 template f32 FloppyFloat::MaximumNumber<f32>(f32 a, f32 b);
 template f64 FloppyFloat::MaximumNumber<f64>(f64 a, f64 b);
 
@@ -1109,29 +1037,8 @@ FT FloppyFloat::MinimumNumber(FT a, FT b) {
   return (a < b) ? a : b;
 }
 
-template f16 FloppyFloat::MinimumNumber<f16>(f16 a, f16 b);
 template f32 FloppyFloat::MinimumNumber<f32>(f32 a, f32 b);
 template f64 FloppyFloat::MinimumNumber<f64>(f64 a, f64 b);
-
-f32 FloppyFloat::F16ToF32(f16 a) {
-  if (IsNan(a)) [[unlikely]] {
-    if (!GetQuietBit(a))
-      SetInvalid();
-    return PropagateNan<f16, f32>(a);
-  }
-
-  return static_cast<f32>(a);
-}
-
-f64 FloppyFloat::F16ToF64(f16 a) {
-  if (IsNan(a)) [[unlikely]] {
-    if (!GetQuietBit(a))
-      SetInvalid();
-    return PropagateNan<f16, f64>(a);
-  }
-
-  return static_cast<f64>(a);
-}
 
 // Assumes that "result" was calculated with "kRoundTowardZero"
 template <typename FT, typename IT, FloppyFloat::RoundingMode rm>
@@ -1184,10 +1091,10 @@ i32 FloppyFloat::F32ToI32(f32 a) {
   if (IsNan(a)) [[unlikely]] {
     SetInvalid();
     return nan_limit_i32_;
-  } else if (a >= 2147483648.f32) [[unlikely]] {
+  } else if (a >= 2147483648.f) [[unlikely]] {
     SetInvalid();
     return max_limit_i32_;
-  } else if (a < -2147483648.f32) [[unlikely]] {
+  } else if (a < -2147483648.f) [[unlikely]] {
     SetInvalid();
     return min_limit_i32_;
   }
@@ -1206,10 +1113,10 @@ i32 FloppyFloat::F32ToI32(f32 a) {
     SetInexact();
 
   if constexpr (rm == kRoundTowardNegative) {
-    if (r > 0.f32)
+    if (r > 0.f)
       ia -= 1;
   } else if constexpr (rm == kRoundTowardPositive) {
-    if (r < 0.f32)
+    if (r < 0.f)
       ia += 1;
   }
 
@@ -1244,10 +1151,10 @@ i64 FloppyFloat::F32ToI64(f32 a) {
   if (IsNan(a)) [[unlikely]] {
     SetInvalid();
     return nan_limit_i64_;
-  } else if (a >= 9223372036854775808.0f32) [[unlikely]] {
+  } else if (a >= 9223372036854775808.0f) [[unlikely]] {
     SetInvalid();
     return max_limit_i64_;
-  } else if (a < -9223372036854775808.0f32) [[unlikely]] {
+  } else if (a < -9223372036854775808.0f) [[unlikely]] {
     SetInvalid();
     return min_limit_i64_;
   }
@@ -1266,10 +1173,10 @@ i64 FloppyFloat::F32ToI64(f32 a) {
     SetInexact();
 
   if constexpr (rm == kRoundTowardNegative) {
-    if (r > 0.f32)
+    if (r > 0.f)
       ia -= 1;
   } else if constexpr (rm == kRoundTowardPositive) {
-    if (r < 0.f32)
+    if (r < 0.f)
       ia += 1;
   }
 
@@ -1319,10 +1226,10 @@ u32 FloppyFloat::F32ToU32(f32 a) {
   if (IsNan(a)) [[unlikely]] {
     SetInvalid();
     return nan_limit_u32_;
-  } else if (a >= 4294967296.f32) [[unlikely]] {
+  } else if (a >= 4294967296.f) [[unlikely]] {
     SetInvalid();
     return max_limit_u32_;
-  } else if (a < 0.f32) [[unlikely]] {
+  } else if (a < 0.f) [[unlikely]] {
     if (ResultOutOfURange<f32, rm>(a)) {
       SetInvalid();
       return min_limit_u32_;
@@ -1345,7 +1252,7 @@ u32 FloppyFloat::F32ToU32(f32 a) {
     SetInexact();
 
   if constexpr (rm == kRoundTowardPositive) {
-    if (r < 0.f32)
+    if (r < 0.f)
       ia += 1;
   }
 
@@ -1380,7 +1287,7 @@ u64 FloppyFloat::F32ToU64(f32 a) {
   if (IsNan(a)) [[unlikely]] {
     SetInvalid();
     return nan_limit_u64_;
-  } else if (a >= 18446744073709551616.0f32) [[unlikely]] {
+  } else if (a >= 18446744073709551616.0f) [[unlikely]] {
     SetInvalid();
     return max_limit_u64_;
   } else if (a < 0.f) [[unlikely]] {
@@ -1417,99 +1324,33 @@ f64 FloppyFloat::F32ToF64(f32 a) {
   return static_cast<f64>(a);
 }
 
-f16 FloppyFloat::F32ToF16(f32 a) {
-  switch (rounding_mode) {
-  case kRoundTiesToEven:
-    return F32ToF16<kRoundTiesToEven>(a);
-  case kRoundTiesToAway:
-    return F32ToF16<kRoundTiesToAway>(a);
-  case kRoundTowardPositive:
-    return F32ToF16<kRoundTowardPositive>(a);
-  case kRoundTowardNegative:
-    return F32ToF16<kRoundTowardNegative>(a);
-  case kRoundTowardZero:
-    return F32ToF16<kRoundTowardZero>(a);
-  default:
-    throw std::runtime_error(std::string("Unknown rounding mode"));
-  }
-}
-
-template <FloppyFloat::RoundingMode rm>
-f16 FloppyFloat::F32ToF16(f32 a) {
-  if constexpr (rm == kRoundTiesToAway) {
-    return SoftFloat::F32ToF16(a);
-  }
-
-  if (IsNan(a)) [[unlikely]] {
-    if (!GetQuietBit(a))
-      SetInvalid();
-    return PropagateNan<f32, f16>(a);
-  }
-
-  f16 result = static_cast<f16>(a);
-
-  if (IsInfOrNan(result)) [[unlikely]] {  // Infinity case. NaN already handled before.
-    if (!IsInf(a)) {
-      SetOverflow();
-      SetInexact();
-      result = RoundInf<f16, rm>(result);
-    }
-    return result;
-  }
-
-  f32 residual = static_cast<f32>(result) - a;
-  if (residual != 0.f32)
-    SetInexact();
-
-  result = RoundResult<f16, f32, rm>(residual, result);
-
-  if (!underflow) {
-    if (std::abs(result) <= nl<f16>::min()) [[unlikely]] {
-      if (std::abs(result) == nl<f16>::min()) {
-        result = SoftFloat::F32ToF16(a);
-      } else {
-        if (residual != 0.f32)
-          SetUnderflow();
-      }
-    }
-  }
-
-  return result;
-}
-
-template f16 FloppyFloat::F32ToF16<FloppyFloat::kRoundTiesToEven>(f32 a);
-template f16 FloppyFloat::F32ToF16<FloppyFloat::kRoundTowardPositive>(f32 a);
-template f16 FloppyFloat::F32ToF16<FloppyFloat::kRoundTowardNegative>(f32 a);
-template f16 FloppyFloat::F32ToF16<FloppyFloat::kRoundTowardZero>(f32 a);
-template f16 FloppyFloat::F32ToF16<FloppyFloat::kRoundTiesToAway>(f32 a);
-
 template <FloppyFloat::RoundingMode rm>
 constexpr f64 F64ToI32NegLimit() {
   if constexpr (rm == FloppyFloat::kRoundTiesToEven) {
-    return -2147483648.5f64;
+    return -2147483648.5;
   } else if constexpr (rm == FloppyFloat::kRoundTiesToAway) {
-    return -2147483648.4999995f64;
+    return -2147483648.4999995;
   } else if constexpr (rm == FloppyFloat::kRoundTowardNegative) {
-    return -2147483648.f64;
+    return -2147483648.;
   } else if constexpr (rm == FloppyFloat::kRoundTowardPositive) {
-    return -2147483648.9999995f64;
+    return -2147483648.9999995;
   } else if constexpr (rm == FloppyFloat::kRoundTowardZero) {
-    return -2147483648.9999995f64;
+    return -2147483648.9999995;
   }
 }
 
 template <FloppyFloat::RoundingMode rm>
 constexpr f64 F64ToI32PosLimit() {
   if constexpr (rm == FloppyFloat::kRoundTiesToEven) {
-    return 2147483647.4999998f64;
+    return 2147483647.4999998;
   } else if constexpr (rm == FloppyFloat::kRoundTiesToAway) {
-    return 2147483647.4999998f64;
+    return 2147483647.4999998;
   } else if constexpr (rm == FloppyFloat::kRoundTowardNegative) {
-    return 2147483647.9999998f64;
+    return 2147483647.9999998;
   } else if constexpr (rm == FloppyFloat::kRoundTowardPositive) {
-    return 2147483647.f64;
+    return 2147483647.;
   } else if constexpr (rm == FloppyFloat::kRoundTowardZero) {
-    return 2147483647.9999998f64;
+    return 2147483647.9999998;
   }
 }
 
@@ -1529,35 +1370,6 @@ i32 FloppyFloat::F64ToI32(f64 a) {
     throw std::runtime_error(std::string("Unknown rounding mode"));
   }
 }
-
-f16 FloppyFloat::F64ToF16(f64 a) {
-  switch (rounding_mode) {
-  case kRoundTiesToEven:
-    return F64ToF16<kRoundTiesToEven>(a);
-  case kRoundTiesToAway:
-    return F64ToF16<kRoundTiesToAway>(a);
-  case kRoundTowardPositive:
-    return F64ToF16<kRoundTowardPositive>(a);
-  case kRoundTowardNegative:
-    return F64ToF16<kRoundTowardNegative>(a);
-  case kRoundTowardZero:
-    return F64ToF16<kRoundTowardZero>(a);
-  default:
-    throw std::runtime_error(std::string("Unknown rounding mode"));
-  }
-}
-
-template <FloppyFloat::RoundingMode rm>
-f16 FloppyFloat::F64ToF16(f64 a) {
-  RmGuard(this, rm);
-  return SoftFloat::F64ToF16(a);
-}
-
-template f16 FloppyFloat::F64ToF16<FloppyFloat::kRoundTiesToEven>(f64 a);
-template f16 FloppyFloat::F64ToF16<FloppyFloat::kRoundTowardPositive>(f64 a);
-template f16 FloppyFloat::F64ToF16<FloppyFloat::kRoundTowardNegative>(f64 a);
-template f16 FloppyFloat::F64ToF16<FloppyFloat::kRoundTowardZero>(f64 a);
-template f16 FloppyFloat::F64ToF16<FloppyFloat::kRoundTiesToAway>(f64 a);
 
 f32 FloppyFloat::F64ToF32(f64 a) {
   switch (rounding_mode) {
@@ -1653,10 +1465,10 @@ i64 FloppyFloat::F64ToI64(f64 a) {
   if (IsNan(a)) [[unlikely]] {
     SetInvalid();
     return nan_limit_i64_;
-  } else if (a >= 9223372036854775808.0f64) [[unlikely]] {
+  } else if (a >= 9223372036854775808.0) [[unlikely]] {
     SetInvalid();
     return max_limit_i64_;
-  } else if (a < -9223372036854775808.0f64) [[unlikely]] {
+  } else if (a < -9223372036854775808.0) [[unlikely]] {
     SetInvalid();
     return min_limit_i64_;
   }
@@ -1694,30 +1506,30 @@ template i64 FloppyFloat::F64ToI64<FloppyFloat::kRoundTiesToAway>(f64 a);
 template <FloppyFloat::RoundingMode rm>
 constexpr f64 F64ToU32NegLimit() {
   if constexpr (rm == FloppyFloat::kRoundTiesToEven) {
-    return -0.5f64;
+    return -0.5;
   } else if constexpr (rm == FloppyFloat::kRoundTiesToAway) {
-    return -0.49999999999999994f64;
+    return -0.49999999999999994;
   } else if constexpr (rm == FloppyFloat::kRoundTowardNegative) {
-    return -0.0f64;
+    return -0.0;
   } else if constexpr (rm == FloppyFloat::kRoundTowardPositive) {
-    return -0.9999999999999999f64;
+    return -0.9999999999999999;
   } else if constexpr (rm == FloppyFloat::kRoundTowardZero) {
-    return -0.9999999999999999f64;
+    return -0.9999999999999999;
   }
 }
 
 template <FloppyFloat::RoundingMode rm>
 constexpr f64 F64ToU32PosLimit() {
   if constexpr (rm == FloppyFloat::kRoundTiesToEven) {
-    return 4294967295.4999995f64;
+    return 4294967295.4999995;
   } else if constexpr (rm == FloppyFloat::kRoundTiesToAway) {
-    return 4294967295.4999995f64;
+    return 4294967295.4999995;
   } else if constexpr (rm == FloppyFloat::kRoundTowardNegative) {
-    return 4294967295.9999995f64;
+    return 4294967295.9999995;
   } else if constexpr (rm == FloppyFloat::kRoundTowardPositive) {
-    return 4294967295.f64;
+    return 4294967295.;
   } else if constexpr (rm == FloppyFloat::kRoundTowardZero) {
-    return 4294967295.9999995f64;
+    return 4294967295.9999995;
   }
 }
 
@@ -1743,14 +1555,14 @@ u32 FloppyFloat::F64ToU32(f64 a) {
   if (IsNan(a)) [[unlikely]] {
     SetInvalid();
     return nan_limit_u32_;
-  } else if (a > 4294967295.f64) [[unlikely]] {
+  } else if (a > 4294967295.) [[unlikely]] {
     if (a > F64ToU32PosLimit<rm>()) {
       SetInvalid();
       return max_limit_u32_;
     }
     SetInexact();
     return std::numeric_limits<u32>::max();
-  } else if (a < 0.f64) [[unlikely]] {
+  } else if (a < 0.) [[unlikely]] {
     if (a < F64ToU32NegLimit<rm>()) {
       SetInvalid();
       return min_limit_u32_;
@@ -1777,15 +1589,15 @@ template u32 FloppyFloat::F64ToU32<FloppyFloat::kRoundTiesToAway>(f64 a);
 template <FloppyFloat::RoundingMode rm>
 constexpr f64 F64ToU64PosLimit() {
   if constexpr (rm == FloppyFloat::kRoundTiesToEven) {
-    return 4294967295.4999995f64;
+    return 4294967295.4999995;
   } else if constexpr (rm == FloppyFloat::kRoundTiesToAway) {
-    return 4294967295.4999995f64;
+    return 4294967295.4999995;
   } else if constexpr (rm == FloppyFloat::kRoundTowardNegative) {
-    return 4294967295.9999995f64;
+    return 4294967295.9999995;
   } else if constexpr (rm == FloppyFloat::kRoundTowardPositive) {
-    return 4294967295.f64;
+    return 4294967295.;
   } else if constexpr (rm == FloppyFloat::kRoundTowardZero) {
-    return 4294967295.9999995f64;
+    return 4294967295.9999995;
   }
 }
 
@@ -1811,10 +1623,10 @@ u64 FloppyFloat::F64ToU64(f64 a) {
   if (IsNan(a)) [[unlikely]] {
     SetInvalid();
     return nan_limit_u64_;
-  } else if (a > 18446744073709551616.f64) [[unlikely]] {
+  } else if (a > 18446744073709551616.) [[unlikely]] {
     SetInvalid();
     return max_limit_u64_;
-  } else if (a < 0.f64) [[unlikely]] {
+  } else if (a < 0.) [[unlikely]] {
     if (a < F64ToU32NegLimit<rm>()) {
       SetInvalid();
       return min_limit_u64_;
@@ -1838,84 +1650,6 @@ template u64 FloppyFloat::F64ToU64<FloppyFloat::kRoundTowardPositive>(f64 a);
 template u64 FloppyFloat::F64ToU64<FloppyFloat::kRoundTowardNegative>(f64 a);
 template u64 FloppyFloat::F64ToU64<FloppyFloat::kRoundTowardZero>(f64 a);
 template u64 FloppyFloat::F64ToU64<FloppyFloat::kRoundTiesToAway>(f64 a);
-
-f16 FloppyFloat::I32ToF16(i32 a) {
-  switch (rounding_mode) {
-  case kRoundTiesToEven:
-    return I32ToF16<kRoundTiesToEven>(a);
-  case kRoundTiesToAway:
-    return I32ToF16<kRoundTiesToAway>(a);
-  case kRoundTowardPositive:
-    return I32ToF16<kRoundTowardPositive>(a);
-  case kRoundTowardNegative:
-    return I32ToF16<kRoundTowardNegative>(a);
-  case kRoundTowardZero:
-    return I32ToF16<kRoundTowardZero>(a);
-  default:
-    throw std::runtime_error(std::string("Unknown rounding mode"));
-  }
-}
-
-template <FloppyFloat::RoundingMode rm>
-f16 FloppyFloat::I32ToF16(i32 a) {
-  f16 af = static_cast<f16>(a);
-  u32 ua = std::abs(a);
-  u32 shifted_ua = ua << std::countl_zero(ua);
-  u32 r = shifted_ua & 0x1fffffu;
-
-  if (IsInf(af)) [[unlikely]] {
-    SetOverflow();
-    SetInexact();
-    return RoundInf<f16, rm>(af);
-  }
-
-  if (r != 0) {
-    SetInexact();
-    [[maybe_unused]] bool even;
-    if constexpr (rm != kRoundTiesToEven)
-      even = shifted_ua & (1u << (32 - NumSignificandBits<f16>() -1 ));
-    if constexpr (rm == kRoundTowardPositive) {
-      if (a > 0) {
-        if ((r < 1048576) || ((r == 1048576) && !even))
-          af = NextUpNoNegZero(af);
-      } else {
-        if ((r > 1048576) || ((r == 1048576) && even))
-          af = NextUpNoNegZero(af);
-      }
-    } else if constexpr (rm == kRoundTowardNegative) {
-      if (a > 0) {
-        if ((r > 1048576) || ((r == 1048576) && even))
-          af = NextDownNoPosZero(af);
-      } else {
-        if ((r < 1048576) || ((r == 1048576) && !even))
-          af = NextDownNoPosZero(af);
-      }
-    } else if constexpr (rm == kRoundTowardZero) {
-      if ((r > 1048576) || ((r == 1048576) && even)) {
-        if (a > 0) {
-          af = NextDownNoPosZero(af);
-        } else {
-          af = NextUpNoNegZero(af);
-        }
-      }
-    } else if constexpr (rm == kRoundTiesToAway) {
-      if ((a > 0) && (r == 1048576) && !even)
-        af = NextUpNoNegZero(af);
-      if ((a < 0) && (r == 1048576) && even)
-        af = NextDownNoPosZero(af);
-    } else {
-      static_assert("Using unsupported rounding mode!");
-    }
-  }
-
-  return af;
-}
-
-template f16 FloppyFloat::I32ToF16<FloppyFloat::kRoundTiesToEven>(i32 a);
-template f16 FloppyFloat::I32ToF16<FloppyFloat::kRoundTowardPositive>(i32 a);
-template f16 FloppyFloat::I32ToF16<FloppyFloat::kRoundTowardNegative>(i32 a);
-template f16 FloppyFloat::I32ToF16<FloppyFloat::kRoundTowardZero>(i32 a);
-template f16 FloppyFloat::I32ToF16<FloppyFloat::kRoundTiesToAway>(i32 a);
 
 f32 FloppyFloat::I32ToF32(i32 a) {
   switch (rounding_mode) {
@@ -2135,6 +1869,5 @@ u32 FloppyFloat::Class(FT a) {
   return 1 << res;
 }
 
-template u32 FloppyFloat::Class<f16>(f16 a);
 template u32 FloppyFloat::Class<f32>(f32 a);
 template u32 FloppyFloat::Class<f64>(f64 a);

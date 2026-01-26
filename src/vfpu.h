@@ -7,10 +7,8 @@
 #include "utils.h"
 
 class Vfpu {
-  static_assert(std::numeric_limits<FfUtils::f16>::is_iec559);
   static_assert(std::numeric_limits<FfUtils::f32>::is_iec559);
   static_assert(std::numeric_limits<FfUtils::f64>::is_iec559);
-  static_assert(std::numeric_limits<FfUtils::f128>::is_iec559);
 
  public:
   // See IEEE 754-2019: 4.3 Rounding-direction attributes
@@ -67,7 +65,6 @@ class Vfpu {
   void SetupToX86();
 
  protected:
-  FfUtils::f16 qnan16_;
   FfUtils::f32 qnan32_;
   FfUtils::f64 qnan64_;
 

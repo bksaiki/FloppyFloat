@@ -20,7 +20,7 @@ include(CPack)
 enable_testing()
 
 set(CMAKE_CXX_FLAGS "-Wall -Wextra")
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD 20)
 
 add_library(floppy_float STATIC OBJECT src/floppy_float.cpp src/soft_float.cpp src/vfpu.cpp)
 set_property(TARGET floppy_float PROPERTY POSITION_INDEPENDENT_CODE 1)

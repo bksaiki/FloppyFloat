@@ -11,11 +11,6 @@
 using namespace FfUtils;
 
 template <>
-void Vfpu::SetQnan<f16>(u16 val) {
-  qnan16_ = std::bit_cast<f16>(val);
-}
-
-template <>
 void Vfpu::SetQnan<f32>(u32 val) {
   qnan32_ = std::bit_cast<f32>(val);
 }
@@ -23,11 +18,6 @@ void Vfpu::SetQnan<f32>(u32 val) {
 template <>
 void Vfpu::SetQnan<f64>(u64 val) {
   qnan64_ = std::bit_cast<f64>(val);
-}
-
-template <>
-f16 Vfpu::GetQnan<f16>() {
-  return qnan16_;
 }
 
 template <>
@@ -101,7 +91,6 @@ template u32 Vfpu::NanLimit<u32>();
 template u64 Vfpu::NanLimit<u64>();
 
 Vfpu::Vfpu() {
-  SetQnan<f16>(0x7e00u);
   SetQnan<f32>(0x7fc00000u);
   SetQnan<f64>(0x7ff8000000000000ull);
   ClearFlags();
@@ -126,7 +115,6 @@ void Vfpu::ClearFlags() {
 }
 
 void Vfpu::SetupToArm() {
-  SetQnan<f16>(0x7e00u);
   SetQnan<f32>(0x7fc00000u);
   SetQnan<f64>(0x7ff8000000000000ull);
   tininess_before_rounding = true;
@@ -151,7 +139,6 @@ void Vfpu::SetupToArm() {
 }
 
 void Vfpu::SetupToRiscv() {
-  SetQnan<f16>(0x7e00u);
   SetQnan<f32>(0x7fc00000u);
   SetQnan<f64>(0x7ff8000000000000ull);
   tininess_before_rounding = false;
@@ -176,7 +163,6 @@ void Vfpu::SetupToRiscv() {
 }
 
 void Vfpu::SetupToX86() {
-  SetQnan<f16>(0xfe00u);
   SetQnan<f32>(0xffc00000u);
   SetQnan<f64>(0xfff8000000000000ull);
   tininess_before_rounding = false;

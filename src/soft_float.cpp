@@ -198,7 +198,6 @@ FT SoftFloat::Add(FT a, FT b) {
   return Normalize<FT>(a_sign, a_exp, a_mant);
 }
 
-template f16 SoftFloat::Add<f16>(f16 a, f16 b);
 template f32 SoftFloat::Add<f32>(f32 a, f32 b);
 template f64 SoftFloat::Add<f64>(f64 a, f64 b);
 
@@ -262,7 +261,6 @@ FT SoftFloat::Sub(FT a, FT b) {
   return Normalize<FT>(a_sign, a_exp, a_mant);
 }
 
-template f16 SoftFloat::Sub<f16>(f16 a, f16 b);
 template f32 SoftFloat::Sub<f32>(f32 a, f32 b);
 template f64 SoftFloat::Sub<f64>(f64 a, f64 b);
 
@@ -324,7 +322,6 @@ inline FT SoftFloat::Mul(FT a, FT b) {
   return Normalize<FT>(r_sign, r_exp, r_mant);
 }
 
-template f16 SoftFloat::Mul<f16>(f16 a, f16 b);
 template f32 SoftFloat::Mul<f32>(f32 a, f32 b);
 template f64 SoftFloat::Mul<f64>(f64 a, f64 b);
 
@@ -398,7 +395,6 @@ FT SoftFloat::Div(FT a, FT b) {
   return Normalize<FT>(r_sign, r_exp, r_mant);
 }
 
-template f16 SoftFloat::Div<f16>(f16 a, f16 b);
 template f32 SoftFloat::Div<f32>(f32 a, f32 b);
 template f64 SoftFloat::Div<f64>(f64 a, f64 b);
 
@@ -460,7 +456,6 @@ FT SoftFloat::Sqrt(FT a) {
   return Normalize<FT>(a_sign, a_exp, a_mant);
 }
 
-template f16 SoftFloat::Sqrt<f16>(f16 a);
 template f32 SoftFloat::Sqrt<f32>(f32 a);
 template f64 SoftFloat::Sqrt<f64>(f64 a);
 
@@ -601,13 +596,8 @@ FT SoftFloat::Fma(FT a, FT b, FT c) {
   return Normalize<FT>(r_sign, r_exp, r_mant1, r_mant0);
 }
 
-template f16 SoftFloat::Fma<f16>(f16 a, f16 b, f16 c);
 template f32 SoftFloat::Fma<f32>(f32 a, f32 b, f32 c);
 template f64 SoftFloat::Fma<f64>(f64 a, f64 b, f64 c);
-
-f16 SoftFloat::I32ToF16(i32 a) {
-  return IToF<i32, f16>(a);
-}
 
 f32 SoftFloat::I32ToF32(i32 a) {
   return IToF<i32, f32>(a);
@@ -615,10 +605,6 @@ f32 SoftFloat::I32ToF32(i32 a) {
 
 f64 SoftFloat::I32ToF64(i32 a) {
   return IToF<i32, f64>(a);
-}
-
-f16 SoftFloat::U32ToF16(u32 a) {
-  return IToF<u32, f16>(a);
 }
 
 f32 SoftFloat::U32ToF32(u32 a) {
@@ -629,20 +615,12 @@ f64 SoftFloat::U32ToF64(u32 a) {
   return IToF<u32, f64>(a);
 }
 
-f16 SoftFloat::I64ToF16(i64 a) {
-  return IToF<i64, f16>(a);
-}
-
 f32 SoftFloat::I64ToF32(i64 a) {
   return IToF<i64, f32>(a);
 }
 
 f64 SoftFloat::I64ToF64(i64 a) {
   return IToF<i64, f64>(a);
-}
-
-f16 SoftFloat::U64ToF16(u64 a) {
-  return IToF<u64, f16>(a);
 }
 
 f32 SoftFloat::U64ToF32(u64 a) {
@@ -688,8 +666,6 @@ TTO SoftFloat::FToF(TFROM a) {
   return Normalize<TTO>(a_sign, a_exp, static_cast<UTTO>(a_mant));
 }
 
-template f16 SoftFloat::FToF<f32, f16>(f32 a);
-template f16 SoftFloat::FToF<f64, f16>(f64 a);
 template f32 SoftFloat::FToF<f64, f32>(f64 a);
 
 template <typename TFROM, typename TTO>
@@ -784,10 +760,6 @@ TTO SoftFloat::FToI(TFROM a) {
   return r;
 }
 
-template i32 SoftFloat::FToI<f16, i32>(f16 a);
-template i64 SoftFloat::FToI<f16, i64>(f16 a);
-template u32 SoftFloat::FToI<f16, u32>(f16 a);
-template u64 SoftFloat::FToI<f16, u64>(f16 a);
 template i32 SoftFloat::FToI<f32, i32>(f32 a);
 template i64 SoftFloat::FToI<f32, i64>(f32 a);
 template u32 SoftFloat::FToI<f32, u32>(f32 a);
@@ -827,25 +799,8 @@ TTO SoftFloat::IToF(TFROM a) {
   return Normalize<TTO>(a_sign, a_exp, static_cast<UTTO>(a_mant));
 }
 
-template f16 SoftFloat::IToF<i32, f16>(i32 a);
 template f32 SoftFloat::IToF<i32, f32>(i32 a);
 template f64 SoftFloat::IToF<i32, f64>(i32 a);
-
-i32 SoftFloat::F16ToI32(f16 a) {
-  return FToI<f16, i32>(a);
-}
-
-i64 SoftFloat::F16ToI64(f16 a) {
-  return FToI<f16, i64>(a);
-}
-
-u32 SoftFloat::F16ToU32(f16 a) {
-  return FToI<f16, u32>(a);
-}
-
-u64 SoftFloat::F16ToU64(f16 a) {
-  return FToI<f16, u64>(a);
-}
 
 i32 SoftFloat::F32ToI32(f32 a) {
   return FToI<f32, i32>(a);
@@ -877,14 +832,6 @@ u32 SoftFloat::F64ToU32(f64 a) {
 
 u64 SoftFloat::F64ToU64(f64 a) {
   return FToI<f64, u64>(a);
-}
-
-f16 SoftFloat::F32ToF16(f32 a) {
-  return FToF<f32, f16>(a);
-}
-
-f16 SoftFloat::F64ToF16(f64 a) {
-  return FToF<f64, f16>(a);
 }
 
 f32 SoftFloat::F64ToF32(f64 a) {
